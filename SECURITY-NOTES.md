@@ -77,7 +77,7 @@ not independently verified in controlled runtime tests.
 
 General Nextcloud account support is enabled in version 0.10-5.
 
-## Pre-release follow-up (0.10-13)
+## Pre-release follow-up (0.10-13) and release 1.0.0
 
 The maintainer reported successful on-device checks of background lock and
 clipboard lifetime, editor gestures, version visibility, optional copy sounds
@@ -89,6 +89,10 @@ The clipboard change deliberately leaves copied data available briefly after
 background locking. Qt and system clipboard memory erasure is best effort;
 forced termination and suspend may prevent a timer or cleanup from running.
 The comparison is by value, not clipboard ownership.
+
+Release 1.0.0-1 carries the reviewed 0.10-13 implementation forward with
+updated version identifiers and publication documentation. No security
+mechanisms were changed in this release preparation step.
 
 The previously noted controlled TLS and exact secure-storage-write timing
 checks remain incomplete. The app is an online client: the local PIN protects

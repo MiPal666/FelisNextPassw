@@ -4,6 +4,16 @@
 
 A native Sailfish OS client for the [Nextcloud Passwords](https://apps.nextcloud.com/apps/passwords) app. Access and manage your existing online password vault without an Android client.
 
+## Screenshots
+
+<p>
+  <img src="screenshots/passwords.png" alt="Password list and search" width="240">
+  <img src="screenshots/password-details.png" alt="Password details with the password hidden" width="240">
+  <img src="screenshots/settings.png" alt="Account and auto-lock settings" width="240">
+</p>
+
+Screenshots have been edited to anonymize account information; displayed records and addresses are illustrative.
+
 ## Features
 
 - Browser-based Nextcloud Login Flow with app-password authentication.
