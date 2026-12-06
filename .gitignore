@@ -1,0 +1,37 @@
+# Build products and SDK state
+/RPMS/
+/build/
+/.sfdk/
+/.qmake.stash
+/.qmake.cache
+/Makefile*
+/qrc_*.cpp
+/moc_*.cpp
+/*.moc
+/harbour-felisnextpassw
+*.o
+*.a
+*.so
+*.so.*
+*.rpm
+*.qm
+*.pro.user*
+/tests/build/
+__pycache__/
+.pytest_cache/
+/third_party/libsodium-src/
+/third_party/libsodium-rpm/
+# Historical notes and experimental probes remain local
+/README-stage*.md
+/probes/
+/documentation.list
+# Never publish local credentials or backups
+.env*
+*.pem
+*.key
+*.db
+*.sqlite*
+*.ini
+*.log
+*.bak
+*.zip

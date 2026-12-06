@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=FelisNextPassw
+Icon=harbour-felisnextpassw
+Exec=harbour-felisnextpassw
+
+[X-Sailjail]
+OrganizationName=cz.feliscatus
+ApplicationName=FelisNextPassw
+Permissions=Internet;Secrets;Audio
