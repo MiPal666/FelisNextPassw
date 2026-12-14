@@ -125,6 +125,13 @@ Maintainer reports 27/27 practical checks passed on Jolla (2026-12-14):
 - Test 4 (8/8): refresh, search/detail, clipboard, synthetic record creation,
   update/read-back, trash, restore and removal.
 
-Device-native TLS/response fixture, runtime PIN persistence fault injection,
-Secrets fixture, downstream dependency backports and rollback: pending.
+Device-native TLS/response fixture: PASS (maintainer, 2026-12-14, Jolla,
+Qt 5.6.3+git60; SDK aarch64 binary and desktop-generated disposable CA).
+Python fixture printed the final server-side PASS; subprocess.run(check=True)
+requires successful completion of the native C++ checks before that line.
+The qInfo success line was not visible on the device. Valid TLS, unknown CA,
+wrong hostname, all 12 redirect cases and exact/over-limit chunked responses
+passed; no rejected endpoint or redirect sink received a request.
+Runtime PIN persistence fault injection, Secrets fixture, downstream
+dependency backports and rollback: pending.
 No final security certification is implied.
