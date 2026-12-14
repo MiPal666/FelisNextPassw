@@ -24,5 +24,5 @@ SODIUM_DIR = $$PWD/third_party/libsodium-rpm/src/libsodium
 !exists($$SODIUM_DIR/.libs/libsodium.a): error(Bundled static libsodium missing)
 INCLUDEPATH += $$SODIUM_DIR/include
 SOURCES += security/pincrypto.cpp
-HEADERS += passwordgenerator.h security/pincrypto.h writeverification.h recordurl.h customfields.h tagrelations.h
+HEADERS += passwordgenerator.h security/pincrypto.h security/boundedreply.h writeverification.h recordurl.h customfields.h tagrelations.h
 LIBS += $$SODIUM_DIR/.libs/libsodium.a -pthread
