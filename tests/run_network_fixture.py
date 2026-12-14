@@ -87,8 +87,8 @@ def run(binary):
         try:
             origin = start(True)
             cross = start(True)
-            http = start(False)
-            targets.update(http=f"http://127.0.0.1:{http}/sink",
+            http_port = start(False)
+            targets.update(http=f"http://127.0.0.1:{http_port}/sink",
                            cross=f"https://localhost:{cross}/sink",
                            same=f"https://localhost:{origin}/sink")
             subprocess.run([str(Path(binary).resolve()), f"https://localhost:{origin}",
