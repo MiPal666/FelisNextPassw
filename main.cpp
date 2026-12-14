@@ -921,7 +921,7 @@ private:
         QNetworkRequest request(url);
         FnpNetwork::configureRequest(request);
         request.setRawHeader("Accept", "application/json");
-        request.setRawHeader("User-Agent", "FelisNextPassw/1.0.1-0.1");
+        request.setRawHeader("User-Agent", "FelisNextPassw/1.0.1-1");
         if (auth) request.setRawHeader("Authorization", "Basic " + (m_user + ":" + m_token).toUtf8().toBase64());
         if (ocs) request.setRawHeader("OCS-APIRequest", "true");
         QNetworkReply *reply;
@@ -1594,7 +1594,7 @@ private:
         QNetworkRequest request(url);
         FnpNetwork::configureRequest(request);
         request.setRawHeader("Accept", "application/json");
-        request.setRawHeader("User-Agent", "FelisNextPassw/1.0.1-0.1");
+        request.setRawHeader("User-Agent", "FelisNextPassw/1.0.1-1");
         request.setRawHeader("Authorization", "Basic " + (m_user + ":" + m_token).toUtf8().toBase64());
         if (!m_apiSession.isEmpty()) request.setRawHeader("X-API-SESSION", m_apiSession);
         QNetworkReply *reply;
@@ -1820,7 +1820,7 @@ private:
 };
 int main(int argc, char **argv) {
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
-    app->setApplicationVersion(QStringLiteral("1.0.1-0.1"));
+    app->setApplicationVersion(QStringLiteral("1.0.1-1"));
     UiTranslator translator;
     uiTranslator = &translator;
     if (!translator.isEmpty()) app->installTranslator(&translator);
