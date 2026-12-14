@@ -107,3 +107,49 @@ Minisign and the upstream public key from https://doc.libsodium.org/installation
 ```sh
 minisign -Vm third_party/libsodium-1.0.22-stable.tar.gz -x third_party/libsodium-1.0.22-stable.tar.gz.minisig -P RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3
 ```
+
+
+## Maintenance 1.0.1 – candidate verification (2026-12-14)
+
+- PASS-01/02: charge and persist the attempt before PIN decryption; renew the
+  full delay on incorrect PIN; require successful persistence of the reset
+  before restoring a session. An error clears application-held credentials
+  and returns to a retryable secure-storage error state. The settings keys,
+  PIN envelope format, credential IDs, libsodium and crypto domain are unchanged.
+- PASS-03: read native network replies incrementally, up to 256 KiB for
+  login/poll/OCS and 32 MiB for each Passwords API response. Oversized replies
+  are discarded and never parsed; existing API failure handling remains active.
+  The Qt read buffer is requested at 64 KiB, not a hard process-memory limit.
+  This does not bound aggregate record data, Qt's internal allocations or
+  every possible transport/parser resource-exhaustion issue.
+- PASS-04: existing HTTPS/origin and no-redirect policies are shared with
+  the new loopback fixture. The app still uses the platform's trust store
+  and standard Qt certificate verification. Browser login navigation is
+  separate from native API requests.
+- PASS-05: existing lock/store/read-back transition is unchanged except for
+  the PIN persistence gate. An isolated generated QA executable uses a
+  random synthetic Secrets ID and temporary preferences. Runtime testing
+  is pending.
+- PASS-06: libsodium 1.0.22 is retained. The vendored source and signature
+  are unchanged. Upstream stable archives can be refreshed without a version
+  change; the pinned archive should be identified by hash, not version alone.
+  SUSE advisory SUSE-SU-2026:4368-1 documents the fixes for CVE-2025-15444
+  and CVE-2025-69277 in the 1.0.21 update.
+  Qt CVE-2026-116337 (HTTP response resource consumption, advisory updated
+  2026-12-11) and CVE-2025-14575 (local CA search path under particular
+  system conditions) are relevant dependency review items. The application
+  response cap is not a fix for the Qt CVE. Sailfish 5.2.0.22 release notes
+  confirm a CA certificate update following the eMudhra incident.
+  Exact device RPM versions and downstream patches remain to be checked.
+  No claim of a vulnerability-free dependency stack is made.
+
+Sources:
+- https://www.suse.com/support/update/announcement/2026/suse-su-20264368-1/
+- https://www.qt.io/blog/security-issue-cve-2026-116337
+- https://www.qt.io/blog/security-advisory-untrusted-search-path-vulnerability-in-openssl
+- https://forum.sailfishos.org/t/release-notes-finlayson-5-2-0-22/35632
+- https://openssl-library.org/news/vulnerabilities/
+
+Host and device test results must be recorded before release; see
+`tests/MAINTENANCE-1.0.1.md`. No production credentials should be used in
+fault-injection, certificate, redirect, reset or storage-write tests.
