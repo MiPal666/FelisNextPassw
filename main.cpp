@@ -37,6 +37,7 @@
 #include <sodium.h>
 #include "security/pincrypto.h"
 #include "security/boundedreply.h"
+#include "security/networkpolicy.h"
 #include "passwordgenerator.h"
 #include "writeverification.h"
 #include "tagrelations.h"
@@ -819,14 +820,13 @@ private:
         return valid(m_base) && !m_base.hasQuery() && !m_user.isEmpty() && !m_user.contains(':') && !m_token.isEmpty();
     }
     static bool valid(const QUrl &url) {
-        return url.isValid() && url.scheme().compare("https", Qt::CaseInsensitive) == 0 && !url.host().isEmpty()
-            && url.userInfo().isEmpty() && !url.authority().contains('@') && !url.hasFragment();
+        return FnpNetwork::validHttps(url);
     }
     static QUrl normalized(QUrl url) {
         QString path = url.path(); while (path.endsWith('/')) path.chop(1); url.setPath(path); return url;
     }
     static bool sameOrigin(const QUrl &a, const QUrl &b) {
-        return valid(a) && valid(b) && a.host().compare(b.host(), Qt::CaseInsensitive) == 0 && a.port(443) == b.port(443);
+        return FnpNetwork::sameOrigin(a, b);
     }
     QUrl endpoint(const QString &suffix) const { return QUrl(m_base.toString(QUrl::FullyEncoded) + suffix, QUrl::StrictMode); }
     bool tokenTransition() const {
@@ -919,11 +919,7 @@ private:
     void send(const QByteArray &method, const QUrl &url, const QByteArray &body, bool auth, bool ocs, Response callback) {
         if (!sameOrigin(m_base, url)) { callback(0, false, {}); return; }
         QNetworkRequest request(url);
-        request.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
-        request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
-        request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
-        request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
-        request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
+        FnpNetwork::configureRequest(request);
         request.setRawHeader("Accept", "application/json");
         request.setRawHeader("User-Agent", "FelisNextPassw/1.0.0-1");
         if (auth) request.setRawHeader("Authorization", "Basic " + (m_user + ":" + m_token).toUtf8().toBase64());
@@ -1596,11 +1592,7 @@ private:
             callback(0, false, QJsonDocument()); return;
         }
         QNetworkRequest request(url);
-        request.setAttribute(QNetworkRequest::FollowRedirectsAttribute, false);
-        request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
-        request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
-        request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
-        request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
+        FnpNetwork::configureRequest(request);
         request.setRawHeader("Accept", "application/json");
         request.setRawHeader("User-Agent", "FelisNextPassw/1.0.0-1");
         request.setRawHeader("Authorization", "Basic " + (m_user + ":" + m_token).toUtf8().toBase64());
