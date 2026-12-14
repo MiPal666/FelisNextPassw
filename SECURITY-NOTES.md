@@ -153,3 +153,25 @@ Sources:
 Host and device test results must be recorded before release; see
 `tests/MAINTENANCE-1.0.1.md`. No production credentials should be used in
 fault-injection, certificate, redirect, reset or storage-write tests.
+
+### Device dependency inventory (2026-12-14)
+
+Maintainer reports Sailfish OS 5.2.0.22, aarch64:
+
+- Qt Core/Network: `5.6.3+git60-1.19.6.jolla`.
+- Qt Declarative: `5.6.3+git28-1.9.3.jolla`.
+- Sailfish Secrets daemon/plugins: `0.2.44-1.14.3.jolla`.
+- OpenSSL 3: `3.5.7+git1-1.15.1.jolla`; compatibility OpenSSL 1.1:
+  `1.1.1w+git1-1.1.3.jolla`.
+- CA certificates: `2025.2.80_v9.0.304-1.9.1.jolla`.
+- `ldd` on the installed 1.0.0-1 executable resolves both `libssl.so.1.1`
+  and `libcrypto.so.1.1` in its dependency closure. This does not identify
+  the immediate consumer or prove which TLS backend is used at runtime.
+- RPM changelogs report OpenSSL 3.5.7 upgrade on 2026-06-10 and 1.1.1w
+  upgrade on 2025-02-07; no subsequent security backports are established
+  by the supplied output. OpenSSL 1.1.1 reached upstream public EOL on
+  2023-09-11. The downstream Qt and OpenSSL patch status remains unresolved.
+
+These are inherited platform risks, not newly introduced application
+regressions. Keep the platform unchanged for the maintenance candidate;
+this is not a statement that all system vulnerabilities are fixed.
