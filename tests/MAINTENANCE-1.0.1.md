@@ -175,5 +175,8 @@ Final build includes version identifiers and the cosmetic PIN-entry change
 (commit `66ad54d`): hide the version label while preserving its space; About
 retains the version. Maintainer confirmed 5/5 final checks: entry layout,
 original PIN, vault load/refresh, lock/unlock and About version 1.0.1-1.
-Final RPM SHA-256 not yet supplied. Publication awaits maintainer approval.
+Final RPM: `harbour-felisnextpassw-1.0.1-1.aarch64.rpm`.
+Maintainer-reported SHA-256:
+`b8d771f27201569aa9aac1891e7008537af99653a87df39d31f3a58a617ace98`.
+Publication awaits maintainer approval.
 No final security certification is implied.
