@@ -132,6 +132,12 @@ requires successful completion of the native C++ checks before that line.
 The qInfo success line was not visible on the device. Valid TLS, unknown CA,
 wrong hostname, all 12 redirect cases and exact/over-limit chunked responses
 passed; no rejected endpoint or redirect sink received a request.
-Runtime PIN persistence fault injection, Secrets fixture, downstream
-dependency backports and rollback: pending.
+PASS-05 isolated Secrets fixture: PASS (maintainer, 2026-12-14, Jolla).
+The aarch64 QA executable reported an active StoreSecretRequest when lockNow
+was invoked, immediate token clearing, final state locked with stored=true,
+verified storage, no restored session and successful synthetic record removal.
+Exit code 0. No production credential record was used. This does not cover
+all asynchronous interleavings or physical MCE signal delivery.
+Runtime PIN persistence fault injection, downstream dependency backports
+and rollback: pending.
 No final security certification is implied.
