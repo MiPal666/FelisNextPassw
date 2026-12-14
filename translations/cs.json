@@ -188,6 +188,7 @@
     "Enter exactly six digits.": "Zadej přesně šest číslic.",
     "Encryption failed. No new credentials saved. Try again.": "Šifrování selhalo. Nové přihlašovací údaje nebyly uloženy. Zkus to znovu.",
     "Encrypted session is invalid; it was not overwritten.": "Šifrovaná relace je neplatná; nebyla přepsána.",
+  "Cannot persist PIN attempt limit. Retry secure storage.": "Počítadlo pokusů o PIN nelze uložit. Zkus znovu otevřít zabezpečené úložiště.",
     "Locked during a write. Result unknown; check the server before making another change.": "Zamknuto během zápisu. Výsledek není znám; před další změnou zkontroluj server.",
     "Locked before the write was sent. Unsaved changes were discarded.": "Zamknuto před odesláním zápisu. Neuložené změny byly zahozeny.",
     "Enter your six-digit PIN.": "Zadej svůj šestimístný PIN.",
