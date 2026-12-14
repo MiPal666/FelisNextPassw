@@ -128,8 +128,10 @@ minisign -Vm third_party/libsodium-1.0.22-stable.tar.gz -x third_party/libsodium
   separate from native API requests.
 - PASS-05: existing lock/store/read-back transition is unchanged except for
   the PIN persistence gate. An isolated generated QA executable uses a
-  random synthetic Secrets ID and temporary preferences. Runtime testing
-  is pending.
+  random synthetic Secrets ID and temporary preferences. Device runtime test
+  passed with an active StoreSecretRequest, verified read-back, final locked
+  state and successful synthetic record removal. Other interleavings remain
+  outside the coverage of this test.
 - PASS-06: libsodium 1.0.22 is retained. The vendored source and signature
   are unchanged. Upstream stable archives can be refreshed without a version
   change; the pinned archive should be identified by hash, not version alone.
@@ -140,7 +142,7 @@ minisign -Vm third_party/libsodium-1.0.22-stable.tar.gz -x third_party/libsodium
   system conditions) are relevant dependency review items. The application
   response cap is not a fix for the Qt CVE. Sailfish 5.2.0.22 release notes
   confirm a CA certificate update following the eMudhra incident.
-  Exact device RPM versions and downstream patches remain to be checked.
+  Device RPM versions were recorded below; downstream patches remain unverified.
   No claim of a vulnerability-free dependency stack is made.
 
 Sources:
@@ -150,9 +152,11 @@ Sources:
 - https://forum.sailfishos.org/t/release-notes-finlayson-5-2-0-22/35632
 - https://openssl-library.org/news/vulnerabilities/
 
-Host and device test results must be recorded before release; see
+Host and device candidate test results, including the three isolated PIN
+persistence failures and successful in-place rollback, are recorded in
 `tests/MAINTENANCE-1.0.1.md`. No production credentials should be used in
 fault-injection, certificate, redirect, reset or storage-write tests.
+The final 1.0.1-1 package requires a final build and smoke test before publication.
 
 ### Device dependency inventory (2026-12-14)
 
