@@ -156,7 +156,8 @@ Host and device candidate test results, including the three isolated PIN
 persistence failures and successful in-place rollback, are recorded in
 `tests/MAINTENANCE-1.0.1.md`. No production credentials should be used in
 fault-injection, certificate, redirect, reset or storage-write tests.
-The final 1.0.1-1 package requires a final build and smoke test before publication.
+The final 1.0.1-1 build and five smoke checks passed on the maintainer's Jolla.
+Publication remains subject to maintainer approval.
 
 ### Device dependency inventory (2026-12-14)
 
