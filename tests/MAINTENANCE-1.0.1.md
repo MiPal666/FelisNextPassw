@@ -108,6 +108,23 @@ bounded-reply scenarios passed. The native loopback HTTPS/redirect/chunked
 fixture passed, including the server-side assertion that no redirect target
 or rejected TLS endpoint received the dummy Authorization header. These
 results do not verify device Qt or runtime PIN persistence fault injection.
-Sailfish compilation, practical tests, PIN persistence fault injection,
-Secrets fixture, dependency backports and rollback: pending.
+Sailfish aarch64 compilation: PASS (maintainer, 2026-12-14).
+Candidate RPM: `harbour-felisnextpassw-1.0.1-0.1.aarch64.rpm`, SHA-256
+`23a0fb71bd390aff9ef48a4f1559d1bf08e90b186266867c5f1b2d6582fcbbd0`.
+Original rollback RPM SHA-256:
+`ae56ef9e96b8bbcbef0606d4004200581970a199fc6a06aa14c627645e28aee7`.
+Candidate RPM metadata and file list inspected; no installation scripts.
+Maintainer reports 27/27 practical checks passed on Jolla (2026-12-14):
+
+- Test 1 (5/5): in-place update, startup, existing PIN and credentials,
+  vault refresh and version display.
+- Test 2 (5/5): manual lock, device lock, background timeout, restart,
+  and vault loading after unlock.
+- Test 3 (9/9): incorrect PIN delays 2/4/8/16 seconds, attempt counter
+  survives restart, correct PIN resets the next failure delay to 2 seconds.
+- Test 4 (8/8): refresh, search/detail, clipboard, synthetic record creation,
+  update/read-back, trash, restore and removal.
+
+Device-native TLS/response fixture, runtime PIN persistence fault injection,
+Secrets fixture, downstream dependency backports and rollback: pending.
 No final security certification is implied.
