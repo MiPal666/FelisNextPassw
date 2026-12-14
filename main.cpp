@@ -36,6 +36,7 @@
 #include <functional>
 #include <sodium.h>
 #include "security/pincrypto.h"
+#include "security/boundedreply.h"
 #include "passwordgenerator.h"
 #include "writeverification.h"
 #include "tagrelations.h"
@@ -933,11 +934,16 @@ private:
             reply = m_network.post(request, body);
         } else reply = m_network.deleteResource(request);
         QTimer::singleShot(20000, reply, [reply]() { if (!reply->isFinished()) reply->abort(); });
-        connect(reply, &QNetworkReply::finished, this, [reply, callback]() {
+        FnpNetwork::readBoundedReply(reply, this, FnpNetwork::LoginResponseLimit,
+            [reply, callback](bool oversized, const QByteArray &body) {
+            if (oversized) {
+                qWarning() << "Login/OCS response size limit exceeded";
+                reply->deleteLater(); callback(0, false, {}); return;
+            }
             const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
             const bool ok = reply->error() == QNetworkReply::NoError;
             QJsonParseError error;
-            const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll(), &error);
+            const QJsonDocument doc = QJsonDocument::fromJson(body, &error);
             const auto object = error.error == QJsonParseError::NoError && doc.isObject() ? doc.object() : QJsonObject();
             reply->deleteLater(); callback(code, ok, object);
         });
@@ -1613,15 +1619,23 @@ private:
         m_apiReply = reply;
         const quint64 generation = m_apiGeneration;
         QTimer::singleShot(20000, reply, [reply]() { if (!reply->isFinished()) reply->abort(); });
-        connect(reply, &QNetworkReply::finished, this, [this, reply, callback, generation, action]() {
+        FnpNetwork::readBoundedReply(reply, this, FnpNetwork::VaultResponseLimit,
+            [this, reply, callback, generation, action](bool oversized, const QByteArray &body) {
             if (m_apiReply == reply) m_apiReply.clear();
             if (generation != m_apiGeneration) { reply->deleteLater(); return; }
             const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            const bool httpOk = reply->error() == QNetworkReply::NoError && (code == 200 || ((action == "password/create" || action == "folder/create" || action == "tag/create") && code == 201));
+            const bool statusOk = code == 200 || ((action == "password/create" || action == "folder/create" || action == "tag/create") && code == 201);
+            const bool httpOk = reply->error() == QNetworkReply::NoError && statusOk;
             const auto session = reply->rawHeader("X-API-SESSION");
-            if (httpOk && !session.isEmpty()) m_apiSession = session;
+            // Retain a session from a size-aborted successful response only so
+            // existing failure handling can attempt to close it.
+            if ((httpOk || (oversized && statusOk && reply->error() == QNetworkReply::OperationCanceledError)) && !session.isEmpty()) m_apiSession = session;
+            if (oversized) {
+                qWarning() << "Passwords API response size limit exceeded";
+                reply->deleteLater(); callback(0, false, QJsonDocument()); return;
+            }
             QJsonParseError err;
-            const auto doc = QJsonDocument::fromJson(reply->readAll(), &err);
+            const auto doc = QJsonDocument::fromJson(body, &err);
             reply->deleteLater();
             callback(code, httpOk && err.error == QJsonParseError::NoError, doc);
         });
