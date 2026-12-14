@@ -3,6 +3,7 @@
 import http.server
 from pathlib import Path
 import ssl
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,12 +31,16 @@ def certificates(directory):
             "-CAcreateserial", "-days", "2", "-extfile", "server.ext", "-out", "server.pem", cwd=directory)
 
 
-def run(binary):
+def run(binary, prepared=None):
     hits = []
     servers = []
     with tempfile.TemporaryDirectory(prefix="fnp-network-") as temp:
         directory = Path(temp)
-        certificates(directory)
+        if prepared is None:
+            certificates(directory)
+        else:
+            for name in ("ca.pem", "server.pem", "server.key"):
+                shutil.copyfile(prepared / name, directory / name)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(directory / "server.pem", directory / "server.key")
         targets = {}
@@ -106,6 +111,19 @@ def run(binary):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: run_network_fixture.py /path/to/test_networkpolicy")
-    run(sys.argv[1])
+    if len(sys.argv) == 3 and sys.argv[1] == "--prepare":
+        output = Path(sys.argv[2]).resolve()
+        output.mkdir(mode=0o700, parents=True, exist_ok=False)
+        with tempfile.TemporaryDirectory(prefix="fnp-certs-") as temp:
+            directory = Path(temp)
+            certificates(directory)
+            for name in ("ca.pem", "server.pem", "server.key"):
+                shutil.copyfile(directory / name, output / name)
+                (output / name).chmod(0o600)
+        print("Prepared disposable fixture certificates:", output)
+    elif len(sys.argv) == 2:
+        run(sys.argv[1])
+    elif len(sys.argv) == 4 and sys.argv[2] == "--cert-dir":
+        run(sys.argv[1], Path(sys.argv[3]).resolve())
+    else:
+        raise SystemExit("usage: run_network_fixture.py BINARY [--cert-dir DIR] | --prepare DIR")
