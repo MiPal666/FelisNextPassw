@@ -1,7 +1,7 @@
 Name: harbour-felisnextpassw
 Summary: Native Nextcloud Passwords client for Sailfish OS
-Version: 1.0.0
-Release: 1
+Version: 1.0.1
+Release: 0.1
 Group: Qt/Qt
 License: GPL-3.0-or-later AND ISC
 URL: https://github.com/MiPal666/FelisNextPassw
