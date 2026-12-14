@@ -146,5 +146,9 @@ Case 2: wrong PIN follow-up persistence failure, readError, 2 writes, 1 decrypti
 Case 3: correct PIN reset persistence failure, readError, 2 writes, 1 decryption;
 expected reset warning. All state, secret clearing and persisted counter
 assertions passed. Exit code 0. No production settings or Secrets record used.
-Downstream dependency backports and rollback: pending.
+Rollback: PASS (6/6, maintainer, 2026-12-14, Jolla). The maintainer
+confirmed in-place downgrade to the retained 1.0.0-1 RPM, startup, existing
+PIN and vault access, original version display and no new login/PIN setup.
+Device remains on 1.0.0-1 pending approval of the release candidate.
+Downstream dependency backports: unresolved platform risk.
 No final security certification is implied.
