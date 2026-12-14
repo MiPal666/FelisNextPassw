@@ -673,7 +673,8 @@ ApplicationWindow {
                     id: entryContent; width: parent.width; spacing: Theme.paddingMedium
                     Image { anchors.horizontalCenter: parent.horizontalCenter; visible: controller.state !== "connected"; width: Theme.itemSizeLarge; height: width; source: "file:///usr/share/harbour-felisnextpassw/icons/harbour-felisnextpassw.png"; fillMode: Image.PreserveAspectFit }
                     Label { visible: controller.state !== "connected"; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "FelisNextPassw"; font.pixelSize: Theme.fontSizeLarge; color: Theme.highlightColor }
-                    Label { visible: controller.state === "locked" || controller.state === "pinSetup"; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Version ") + buildVersion; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall }
+                    // Preserve the entry layout without displaying the version here (see About).
+                    Label { visible: controller.state === "locked" || controller.state === "pinSetup"; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: " "; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeExtraSmall }
                     TextField {
                         id: address; width: parent.width; visible: controller.state === "signedOut"
                         label: qsTr("Nextcloud URL"); placeholderText: "https://..."
