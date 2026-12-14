@@ -25,6 +25,15 @@ redirect sink receives a request. The fixture tests native requests, not
 external browser navigation. Host Qt results do not establish device Qt
 behavior. Run existing source, crypto and functional regression tests too.
 
+### Native device network fixture
+
+Build `tests/networkpolicy-device.pro` with the Sailfish aarch64 SDK.
+On the desktop, generate disposable certificates with
+`python3 tests/run_network_fixture.py --prepare CERT_DIR`.
+Transfer the native binary, Python runner and CERT_DIR to a private device
+directory; execute `python3 run_network_fixture.py ./test_networkpolicy --cert-dir certs`
+with the actual transferred directory name. No system trust changes needed.
+
 ## 2. Device package inventory (read-only)
 
 ```sh
@@ -72,6 +81,16 @@ record under the printed random suffix; never delete a production ID to
 recover it. This fixture exercises the actual lock handler during a real
 pending Secrets operation; it does not simulate the physical MCE signal or
 claim to cover every asynchronous interleaving.
+
+### Isolated PIN persistence failure fixture
+
+Generate with `python3 tests/prepare_pin_fault_fixture.py tests/build/pin-fault-fixture`.
+Compile the generated pin-fault-fixture.pro with the same SDK and SODIUM_DIR
+as above. Run only the standalone harbour-felisnextpassw-pin-qa as an ordinary
+user. It uses synthetic credentials, private temporary settings, a deliberately
+invalid path for selected QSettings writes, and a synthetic foreground
+condition. It tests failure before decryption, after a wrong PIN and during
+reset after the correct PIN. It does not call production Secrets operations.
 
 ## 4. Candidate installation and regression
 
@@ -151,4 +170,5 @@ confirmed in-place downgrade to the retained 1.0.0-1 RPM, startup, existing
 PIN and vault access, original version display and no new login/PIN setup.
 Device remains on 1.0.0-1 pending approval of the release candidate.
 Downstream dependency backports: unresolved platform risk.
+Final 1.0.1-1 version-only promotion is pending rebuild and smoke test.
 No final security certification is implied.
