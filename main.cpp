@@ -585,16 +585,21 @@ public:
     Q_INVOKABLE void unlockPin(const QString &pin) {
         if (m_state != "locked" || m_pinWaiting || qGuiApp->applicationState() != Qt::ApplicationActive || m_screenOff || m_tkLocked) return;
         if (!validPinText(pin)) { set("locked", "Enter exactly six digits."); return; }
+        // Charge the attempt before decryption, as in FelisAuth.
+        m_failedPins = std::min(m_failedPins + 1, 6);
+        const int delay = std::min(60, 1 << m_failedPins);
+        m_retryUntil = QDateTime::currentMSecsSinceEpoch() + delay * 1000LL;
+        if (!persistPinWait()) { pinPersistenceError(); return; }
         FnpPin::Bytes plain;
         std::string digits = pin.toStdString();
         const bool ok = FnpPin::open(digits, m_pepper, m_envelope, plain);
         sodium_memzero(&digits[0], digits.size());
         if (!ok) {
             FnpPin::wipe(plain);
-            m_failedPins = std::min(m_failedPins + 1, 6);
-            const int delay = std::min(60, 1 << m_failedPins);
-            m_retryUntil = QDateTime::currentMSecsSinceEpoch() + delay * 1000;
-            persistPinWait(); updatePinWait();
+            // Keep the full delay after the expensive verification.
+            m_retryUntil = QDateTime::currentMSecsSinceEpoch() + delay * 1000LL;
+            if (!persistPinWait()) { pinPersistenceError(); return; }
+            updatePinWait();
             return;
         }
         QByteArray json(reinterpret_cast<const char*>(plain.data()), int(plain.size()));
@@ -602,7 +607,7 @@ public:
         const bool validSession = loadSession(QJsonDocument::fromJson(json).object());
         sodium_memzero(json.data(), size_t(json.size())); json.clear();
         if (!validSession) { forgetToken(); set("readError", "Encrypted session is invalid; it was not overwritten."); return; }
-        resetPinWait();
+        if (!resetPinWait()) { pinPersistenceError(); return; }
         connected("PIN verified. Session restored.");
     }
     Q_INVOKABLE void lockNow() {
@@ -760,13 +765,33 @@ private:
         applicationStateChanged(qGuiApp->applicationState());
         if (m_state == "connected") refresh();
     }
-    void persistPinWait() {
+    bool persistPinWait() {
         QSettings settings(viewSettingsPath(), QSettings::IniFormat);
+        settings.setFallbacksEnabled(false);
+        settings.sync();
+        if (settings.status() != QSettings::NoError) return false;
         settings.setValue("security/failedPins", m_failedPins);
         settings.setValue("security/retryUntil", m_retryUntil);
-        if (!syncViewSettings(settings)) qWarning() << "PIN delay persistence failed";
+        return syncViewSettings(settings);
     }
-    void resetPinWait() { m_pinTimer.stop(); m_failedPins = 0; m_retryUntil = 0; m_pinWaiting = false; persistPinWait(); }
+    bool resetPinWait() {
+        const int previousFailures = m_failedPins;
+        const qint64 previousDeadline = m_retryUntil;
+        m_failedPins = 0; m_retryUntil = 0;
+        if (!persistPinWait()) {
+            m_failedPins = previousFailures; m_retryUntil = previousDeadline;
+            qWarning() << "PIN delay reset persistence failed";
+            return false;
+        }
+        m_pinTimer.stop(); m_pinWaiting = false;
+        return true;
+    }
+    void pinPersistenceError() {
+        m_pinTimer.stop();
+        forgetToken(); m_user.clear(); m_base = QUrl();
+        wipePinMaterial(); m_network.clearAccessCache();
+        set("readError", "Cannot persist PIN attempt limit. Retry secure storage.");
+    }
     void updatePinWait() {
         m_pinTimer.stop();
         const qint64 remaining = m_retryUntil - QDateTime::currentMSecsSinceEpoch();
@@ -1020,9 +1045,14 @@ private:
                     if (!verified) { forgetToken(); wipePinMaterial(); set("readError", "Encrypted login read-back failed. Legacy credentials were not deleted. Retry secure storage."); return; }
                     if (m_usingLegacy) removeSecret(true, [this](bool ok, int code) {
                         if (!ok) { forgetToken(); wipePinMaterial(); set("readError", QString("Encrypted login saved; legacy cleanup failed (%1). Retry secure storage.").arg(code)); return; }
-                        m_usingLegacy = false; resetPinWait(); connected("PIN-protected session saved.");
+                        m_usingLegacy = false;
+                        if (!resetPinWait()) { pinPersistenceError(); return; }
+                        connected("PIN-protected session saved.");
                     });
-                    else { resetPinWait(); connected("PIN-protected session saved."); }
+                    else {
+                        if (!resetPinWait()) { pinPersistenceError(); return; }
+                        connected("PIN-protected session saved.");
+                    }
                 }); verify->startRequest();
             } else if (r->result().errorCode() == Result::SecretAlreadyExistsError) {
                 forgetToken(); wipePinMaterial(); set("readError", "Encrypted login already exists. Retry secure storage; nothing overwritten.");
