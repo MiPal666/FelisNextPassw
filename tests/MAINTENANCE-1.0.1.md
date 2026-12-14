@@ -101,7 +101,13 @@ each result before moving to the next:
 ## Results
 
 Source review and fixture preparation: completed.
-Host compilation and runtime execution: pending.
+Host compilation and runtime execution: PASS (maintainer, 2026-12-14,
+openSUSE Tumbleweed, candidate commit `1b4d823`). Both Qt test executables
+compiled; 6 PIN wiring checks, 5 maintenance wiring checks and 9 synthetic
+bounded-reply scenarios passed. The native loopback HTTPS/redirect/chunked
+fixture passed, including the server-side assertion that no redirect target
+or rejected TLS endpoint received the dummy Authorization header. These
+results do not verify device Qt or runtime PIN persistence fault injection.
 Sailfish compilation, practical tests, PIN persistence fault injection,
 Secrets fixture, dependency backports and rollback: pending.
 No final security certification is implied.
