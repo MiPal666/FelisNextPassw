@@ -138,6 +138,13 @@ was invoked, immediate token clearing, final state locked with stored=true,
 verified storage, no restored session and successful synthetic record removal.
 Exit code 0. No production credential record was used. This does not cover
 all asynchronous interleavings or physical MCE signal delivery.
-Runtime PIN persistence fault injection, downstream dependency backports
-and rollback: pending.
+PASS-01/02 isolated PIN persistence fault injection: PASS (3/3, maintainer,
+2026-12-14, Jolla, aarch64). The generated QA uses synthetic credentials,
+real QSettings with a deliberately invalid path, and counts decryption calls.
+Case 1: initial persistence failure, readError, 1 write attempt, 0 decryptions.
+Case 2: wrong PIN follow-up persistence failure, readError, 2 writes, 1 decryption.
+Case 3: correct PIN reset persistence failure, readError, 2 writes, 1 decryption;
+expected reset warning. All state, secret clearing and persisted counter
+assertions passed. Exit code 0. No production settings or Secrets record used.
+Downstream dependency backports and rollback: pending.
 No final security certification is implied.
