@@ -29,7 +29,7 @@ Screenshots have been edited to anonymize account information; displayed records
 
 A working HTTPS Nextcloud installation with the Passwords app enabled is required. Development and testing used a Jolla Phone 2026 with Sailfish OS 5.2 and the SailfishOS-5.1.0.11-aarch64 SDK target. Other architectures, OS versions and server configurations are not verified. Some shared or client-side-encrypted records cannot be edited; this is not a full replacement for all features of the web client.
 
-Install an appropriate RPM from [GitHub Releases](https://github.com/MiPal666/FelisNextPassw/releases) or build from source. For manual installation, transfer the RPM to the phone and run `devel-su -c 'rpm -Uvh /path/to/harbour-felisnextpassw.rpm'`, replacing the path with the actual filename.
+Install an appropriate RPM from [GitHub Releases](https://github.com/MiPal666/FelisNextPassw/releases) or build from source. For manual installation, transfer the RPM to the phone and run `sudo rpm -Uvh /path/to/harbour-felisnextpassw.rpm` (or the supported root-access method on older Sailfish releases), replacing the path with the actual filename.
 
 ## Getting started
 
@@ -53,6 +53,8 @@ For host-side source and UI wiring checks (Python 3 and Node.js):
 python3 -m unittest discover -s tests -p 'test_*.py'
 for test in tests/*.js; do node "$test" || break; done
 ```
+
+For the maintenance-specific native Qt fixtures, run `sh tests/run_maintenance_host.sh` with Qt 5 Core/Network development headers, a C++ compiler, Python 3 and OpenSSL CLI. See [maintenance QA](tests/MAINTENANCE-1.0.1.md) for device test results and isolated fault-injection instructions.
 
 These checks are not a substitute for real device or server tests. See [SECURITY-NOTES.md](SECURITY-NOTES.md) for security design, verification and known limitations.
 
