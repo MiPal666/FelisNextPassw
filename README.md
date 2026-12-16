@@ -25,6 +25,12 @@ Screenshots have been edited to anonymize account information; displayed records
 - Optional copy sound, native Sailfish gestures and a cover showing only lock state.
 - English and Czech interface.
 
+## Install via Harpoon
+
+Open [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), choose **Scan QR code** and scan the code below to add the application and receive future updates from GitHub Releases. Alternatively, add the [repository URL](https://github.com/MiPal666/FelisNextPassw) manually.
+
+<img src="docs/harpoon-qr.svg" alt="Harpoon QR code for FelisNextPassw" width="222">
+
 ## Requirements and installation
 
 A working HTTPS Nextcloud installation with the Passwords app enabled is required. Development and testing used a Jolla Phone 2026 with Sailfish OS 5.2 and the SailfishOS-5.1.0.11-aarch64 SDK target. Other architectures, OS versions and server configurations are not verified. Some shared or client-side-encrypted records cannot be edited; this is not a full replacement for all features of the web client.
